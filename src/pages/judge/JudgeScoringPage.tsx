@@ -1,19 +1,24 @@
 "use client";
 
 import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
 import { motion } from "motion/react";
 import { Button } from "../../components/ui/button";
 
-const apparatusList = ["Sol", "Barres", "Poutre", "Saut"];
+const athletes = [
+  { id: 1, name: "Emma Dubois" },
+  { id: 2, name: "Lucas Martin" },
+  { id: 3, name: "Léa Moreau" },
+];
 
 export default function JudgeScoringPage() {
-  const [selectedApparatus, setSelectedApparatus] = useState(apparatusList[0]);
-  const [score, setScore] = useState("");
+  const [scores, setScores] = useState<{ [key: number]: string }>({});
 
-  const handleSubmit = () => {
-    alert(`Score ${score} soumis pour ${selectedApparatus}`);
+  const handleChange = (id: number, value: string) => {
+    setScores({ ...scores, [id]: value });
+  };
+
+  const handleSubmit = (athleteId: number) => {
+    alert(`Score ${scores[athleteId] || "0"} soumis pour l'athlète ID ${athleteId}`);
   };
 
   return (
@@ -21,47 +26,28 @@ export default function JudgeScoringPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
-      className="space-y-8 p-8"
+      className="p-8 max-w-md mx-auto space-y-6"
     >
-      <h1 className="text-3xl font-bold mb-6">Notation Juge</h1>
+      <h1 className="text-2xl font-bold text-center">Notation Juge</h1>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <Card className="rounded-2xl shadow-lg border-0 bg-white/90 backdrop-blur-sm max-w-lg mx-auto">
-          <CardHeader>
-            <CardTitle className="text-xl font-medium">Sélection de l’épreuve</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex space-x-4">
-              {apparatusList.map((app) => (
-                <Badge
-                  key={app}
-                  variant={selectedApparatus === app ? "default" : "outline"}
-                  className="cursor-pointer"
-                  onClick={() => setSelectedApparatus(app)}
-                >
-                  {app}
-                </Badge>
-              ))}
-            </div>
-
-            <input
-              type="number"
-              placeholder="Score"
-              value={score}
-              onChange={(e) => setScore(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-
-            <Button onClick={handleSubmit} className="w-full py-3 rounded-xl">
-              Soumettre le score
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
+      {athletes.map((athlete) => (
+        <div
+          key={athlete.id}
+          className="flex items-center space-x-3 border p-4 rounded-xl shadow-sm"
+        >
+          <span className="flex-1 font-medium">{athlete.name}</span>
+          <input
+            type="number"
+            placeholder="Score"
+            value={scores[athlete.id] || ""}
+            onChange={(e) => handleChange(athlete.id, e.target.value)}
+            className="w-20 px-2 py-1 border rounded-lg text-center"
+          />
+          <Button onClick={() => handleSubmit(athlete.id)} className="px-3 py-1">
+            Valider
+          </Button>
+        </div>
+      ))}
     </motion.div>
   );
 }
